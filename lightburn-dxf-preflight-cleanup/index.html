@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LightBurn &amp; CNC DXF Preflight Cleanup — Splines, Bulges &amp; Inner-First Cut Order | CutGuard DXF</title>
+  <meta name="description" content="Prepare messy CAD DXF and SVG files for LightBurn, RDWorks, and CNC controllers: discretize splines and LWPOLYLINE bulges, sort inner holes before outer perimeters, and export color-coded mm SVG or R12 DXF.">
+  <link rel="canonical" href="https://cutguard.deepfundai.com/lightburn-dxf-preflight-cleanup/">
+  <meta property="og:title" content="LightBurn &amp; CNC DXF Preflight Cleanup — R12 DXF &amp; Color-Coded SVG">
+  <meta property="og:description" content="Convert splines and bulges cleanly, eliminate double burns, order inner holes first, and export LightBurn color-coded physical-mm SVG or standard R12 DXF offline.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://cutguard.deepfundai.com/lightburn-dxf-preflight-cleanup/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1220'/%3E%3Cpath d='M7 22V10h18v12H7zm4-8h10v4H11v-4z' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Ccircle cx='25' cy='10' r='3' fill='%2310b981'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-link" href="/">CutGuard DXF</a>
+    <a class="top-cta" href="/?sample=sign">Open Preflight Workbench</a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">LightBurn Color Layers · AutoCAD R12 Compatibility</span>
+      <h1>LightBurn &amp; CNC DXF Preflight Cleanup (Splines, Bulges &amp; Inner-First Order)</h1>
+      <p class="lead">Many laser and plasma controllers choke on modern DXF splines, lose inch/mm scaling, or drop a part through the honeycomb slats because the outer border cut before the mounting holes. CutGuard DXF normalizes everything into clean physical-mm R12 DXF and LightBurn color-coded SVG in one local pass.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/?sample=sign">Try Workshop Sign SVG Preflight</a>
+        <a class="btn" href="/?sample=bracket">Inspect Inner-First Cut Order</a>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>LightBurn-Ready Layer &amp; Color Mapping</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Layer Name</th><th>SVG Stroke Color</th><th>DXF ACI</th><th>Cut Priority</th></tr></thead>
+            <tbody>
+              <tr><td><code>CUT_INNER</code></td><td><code>#0000FF</code> (Blue)</td><td>5</td><td>1st — Holes &amp; inner cutouts before part drops</td></tr>
+              <tr><td><code>CUT_OPEN</code></td><td><code>#FF0000</code> (Red)</td><td>1</td><td>2nd — Open relief slots / score lines</td></tr>
+              <tr><td><code>CUT_OUTER</code></td><td><code>#000000</code> (Black)</td><td>7</td><td>3rd — Final outer perimeter release cut</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Supported CAD Entities &amp; Unit Detection</h2>
+        <ul class="spec-list">
+          <li><strong>DXF Entities:</strong> <code>LINE</code>, <code>LWPOLYLINE</code> (with bulge arc code <code>42</code> &amp; closed flag <code>70</code>), <code>POLYLINE/VERTEX/SEQEND</code>, <code>CIRCLE</code>, <code>ARC</code>, <code>ELLIPSE</code>, and smooth B-spline <code>SPLINE</code> discretization.</li>
+          <li><strong>Unit Scaling:</strong> Reads <code>$INSUNITS</code> and <code>$MEASUREMENT</code> automatically, with 1-click override for unitless inch/mm exports.</li>
+          <li><strong>SVG Support:</strong> Full <code>&lt;path&gt;</code> commands (including SVGO compact arc flags), nested <code>&lt;g transform&gt;</code> matrices, physical <code>mm</code>/<code>in</code> dimensions, and unconverted <code>&lt;text&gt;</code> warnings.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="notice">
+      <strong>Engineering Safety Reminder:</strong> Always verify layer power/speed assignments, kerf offset, and bed origin inside LightBurn or your CNC controller with a dry run before cutting.
+    </div>
+
+    <footer class="footer">
+      <nav class="footer-links" aria-label="Related guides">
+        <a href="/">CutGuard Workbench</a>
+        <a href="/dxf-overkill-online/">DXF Overkill Online</a>
+        <a href="/close-open-paths-dxf-laser/">Close Open Paths DXF</a>
+        <a href="/laser-cutting-path-length-calculator/">Laser Path &amp; Quote Calculator</a>
+        <a href="https://plot.deepfundai.com/" rel="noopener">PlotBed Studio (Pen Plotter G-code)</a>
+      </nav>
+      <div>CutGuard DXF · Support: <a href="mailto:support@deepfundai.com">support@deepfundai.com</a> · Zero Upload · Zero Cookies</div>
+    </footer>
+  </main>
+</body>
+</html>

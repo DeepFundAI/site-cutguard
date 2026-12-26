@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laser Cutting Path Length, Pierce Count &amp; Shop Quote Calculator (DXF/SVG) | CutGuard DXF</title>
+  <meta name="description" content="Measure true DXF/SVG cut length in millimeters, count pierces before and after cleanup, compute rapid travel distance, and export laser/plasma/CNC job quotes to CSV offline.">
+  <link rel="canonical" href="https://cutguard.deepfundai.com/laser-cutting-path-length-calculator/">
+  <meta property="og:title" content="Laser Cutting Path Length, Pierce Count &amp; Quote Calculator (DXF/SVG)">
+  <meta property="og:description" content="Calculate cut path length, pierce count, rapid travel, runtime, and shop quote from any local DXF or SVG file without uploading client blueprints.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://cutguard.deepfundai.com/laser-cutting-path-length-calculator/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1220'/%3E%3Cpath d='M7 22V10h18v12H7zm4-8h10v4H11v-4z' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Ccircle cx='25' cy='10' r='3' fill='%2310b981'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-link" href="/">CutGuard DXF</a>
+    <a class="top-cta" href="/?sample=enclosure">Calculate Cut Quote</a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">Cut Length + Pierces + Rapids · Instant CSV Quote</span>
+      <h1>Laser Cutting Path Length, Pierce Count &amp; Shop Quote Calculator</h1>
+      <p class="lead">Quoting from raw client DXF files without deduplicating overlaps or joining exploded line segments inflates cut length and pierce counts. CutGuard DXF cleans the geometry first, then computes exact cut time, pierce time, rapid travel time, and batch pricing locally in your browser.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/?sample=enclosure">Estimate Acrylic Faceplate Job</a>
+        <a class="btn" href="/?sample=bracket">Estimate Mild Steel 2mm Bracket</a>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Transparent Shop Runtime &amp; Quote Formula</h2>
+        <ul class="spec-list">
+          <li><strong>Cut Time:</strong> <code>Clean Cut Length (mm) / Cut Speed (mm/s)</code> after removing duplicate double-burns.</li>
+          <li><strong>Pierce Time:</strong> <code>Cleaned Pierce Count × Seconds per Pierce</code> — huge savings on exploded CAD exports.</li>
+          <li><strong>Rapid Travel Time:</strong> <code>Inner-First Optimized Rapid Travel (mm) / Rapid Speed (mm/s)</code>.</li>
+          <li><strong>Batch Job Quote:</strong> <code>Setup Fee + ((Unit Runtime × Qty) / 3600) × Machine Hourly Rate</code>, exportable to Excel-safe UTF-8 CSV or JSON.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>5 Built-In Machine &amp; Material Presets</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Preset</th><th>Cut (mm/s)</th><th>Pierce (s)</th><th>Rate ($/hr)</th></tr></thead>
+            <tbody>
+              <tr><td>CO2 80W · Acrylic 3mm</td><td>18</td><td>0.15</td><td>$65</td></tr>
+              <tr><td>CO2 80W · Plywood 6mm</td><td>10</td><td>0.25</td><td>$65</td></tr>
+              <tr><td>Fiber 1.5kW · Mild Steel 2mm</td><td>45</td><td>0.35</td><td>$110</td></tr>
+              <tr><td>Plasma 45A · Mild Steel 6mm</td><td>28</td><td>0.85</td><td>$95</td></tr>
+              <tr><td>CNC Router · Birch Ply 12mm</td><td>32</td><td>1.20</td><td>$85</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="notice">
+      <strong>Quoting Note:</strong> All speed, pierce, setup fee, and hourly rate fields are fully editable to match your real machine acceleration, assist gas, and material sheet markups.
+    </div>
+
+    <footer class="footer">
+      <nav class="footer-links" aria-label="Related guides">
+        <a href="/">CutGuard Workbench</a>
+        <a href="/dxf-overkill-online/">DXF Overkill Online</a>
+        <a href="/close-open-paths-dxf-laser/">Close Open Paths DXF</a>
+        <a href="/lightburn-dxf-preflight-cleanup/">LightBurn DXF Preflight</a>
+        <a href="https://plot.deepfundai.com/" rel="noopener">PlotBed Studio (Pen Plotter G-code)</a>
+      </nav>
+      <div>CutGuard DXF · Support: <a href="mailto:support@deepfundai.com">support@deepfundai.com</a> · Zero Upload · Zero Cookies</div>
+    </footer>
+  </main>
+</body>
+</html>

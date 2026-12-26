@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CutGuard DXF — Offline DXF &amp; SVG Overkill, Gap Closer &amp; Laser Cut Estimator</title>
+  <meta name="description" content="Remove duplicate and collinear overlapping lines in DXF/SVG, auto-close micro-gaps, discretize splines, optimize inner-first cut order, and estimate laser/CNC job quotes 100% locally in your browser.">
+  <link rel="canonical" href="https://cutguard.deepfundai.com/">
+  <meta property="og:title" content="CutGuard DXF — Browser-Local DXF/SVG Overkill &amp; Laser Cut Estimator">
+  <meta property="og:description" content="Eliminate double-burn overlaps, close micro-gaps, export clean AutoCAD R12 DXF &amp; LightBurn SVG, and calculate pierces and shop quotes offline with zero file uploads.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cutguard.deepfundai.com/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="CutGuard DXF — Offline DXF/SVG Overkill &amp; Cut Estimator">
+  <meta name="twitter:description" content="100% local CAD preflight: collinear Overkill, micro-gap closing, R12 DXF &amp; LightBurn SVG export.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1220'/%3E%3Cpath d='M7 22V10h18v12H7zm4-8h10v4H11v-4z' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Ccircle cx='25' cy='10' r='3' fill='%2310b981'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <a class="brand-link" href="/">CutGuard DXF</a>
+      <span class="brand-badge">100% Offline · Zero Upload</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="openPricingBtn" class="btn">Pricing ($19.90)</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero-strip">
+      <div>
+        <h1 class="hero-title">DXF &amp; SVG Overkill Cleanup, Gap Closer &amp; Laser Quote Workbench</h1>
+        <p class="hero-sub">Remove exact &amp; collinear overlapping lines, close micro-gaps, discretize splines/bulges, and export clean R12 DXF or LightBurn mm SVG — zero server uploads.</p>
+      </div>
+      <div class="sample-row" id="sampleRow" aria-label="Built-in defective CAD samples"></div>
+    </section>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+    <section class="kpi-grid" aria-label="Preflight summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Overlaps Removed</div>
+        <div class="kpi-val c-red" id="kpiOverlaps">0</div>
+        <div class="kpi-sub" id="kpiOverlapsSub">Waiting for geometry</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Micro-Gaps Closed</div>
+        <div class="kpi-val c-green" id="kpiGapsClosed">0</div>
+        <div class="kpi-sub" id="kpiGapsSub">Tolerance check</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pierces (Before -&gt; After)</div>
+        <div class="kpi-val c-cyan" id="kpiPierces">0 -&gt; 0</div>
+        <div class="kpi-sub" id="kpiPiercesSub">Inner-first order</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Est. Shop Quote</div>
+        <div class="kpi-val c-amber" id="kpiQuote">$0.00</div>
+        <div class="kpi-sub" id="kpiQuoteSub">Runtime estimate</div>
+      </div>
+    </section>
+
+    <div class="workbench">
+      <section class="panel" aria-label="CAD X-Ray viewport">
+        <div class="viewport-bar">
+          <div class="view-tabs" role="tablist" aria-label="Viewport inspection mode">
+            <button type="button" class="tab-btn is-active" data-view-mode="xray">X-Ray Defects</button>
+            <button type="button" class="tab-btn" data-view-mode="before">Before</button>
+            <button type="button" class="tab-btn" data-view-mode="after">After</button>
+            <button type="button" class="tab-btn" data-view-mode="order">Cut Order + Rapids</button>
+          </div>
+          <div class="zoom-group">
+            <button type="button" id="zoomOutBtn" class="btn" aria-label="Zoom out">-</button>
+            <button type="button" id="zoomInBtn" class="btn" aria-label="Zoom in">+</button>
+            <button type="button" id="zoomFitBtn" class="btn">Fit</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="dropZone">
+          <canvas id="cadCanvas" aria-label="Interactive CAD defect and cut-order canvas"></canvas>
+        </div>
+
+        <div class="viewport-meta">
+          <span id="activeFileLabel">Loading sample...</span>
+          <span id="partDimensions">0.0 × 0.0 mm</span>
+        </div>
+
+        <div class="legend-row">
+          <span class="leg"><i class="dot dot-red"></i> Double-burn overlap</span>
+          <span class="leg"><i class="dot dot-green"></i> Closed micro-gap</span>
+          <span class="leg"><i class="dot dot-amber"></i> Open path (&gt; tol)</span>
+          <span class="leg"><i class="dot dot-purple"></i> Removed sliver</span>
+          <span class="leg"><i class="dot dot-cyan"></i> Inner hole cut first</span>
+        </div>
+
+        <div class="upload-row">
+          <label class="btn btn-accent file-trigger">
+            Upload Local .DXF / .SVG
+            <input id="fileInput" class="file-input-hidden" type="file" accept=".dxf,.svg">
+          </label>
+          <span>Or drag &amp; drop an ASCII DXF / SVG onto the canvas (runs offline via CSP connect-src none).</span>
+        </div>
+
+        <div class="export-grid">
+          <button type="button" id="downloadDxfBtn" class="btn btn-primary">Download Clean R12 .DXF</button>
+          <button type="button" id="downloadSvgBtn" class="btn btn-accent">Download LightBurn .SVG</button>
+          <button type="button" id="downloadCsvBtn" class="btn">Download Quote .CSV</button>
+          <button type="button" id="downloadJsonBtn" class="btn">Download Preflight .JSON</button>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Cleanup tolerances and shop estimator">
+        <h2 class="section-h">1. Overkill &amp; Gap Cleanup Settings</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="overlapTolMm">Overlap Tol (mm)</label>
+            <input id="overlapTolMm" type="number" step="0.01" min="0.001" max="5" value="0.05">
+          </div>
+          <div class="field">
+            <label for="gapToleranceMm">Close Gap Tol (mm)</label>
+            <input id="gapToleranceMm" type="number" step="0.05" min="0" max="25" value="0.5">
+          </div>
+          <div class="field">
+            <label for="minSegmentMm">Min Sliver (mm)</label>
+            <input id="minSegmentMm" type="number" step="0.01" min="0" max="5" value="0.05">
+          </div>
+          <div class="field">
+            <label for="curveTolMm">Spline Chord (mm)</label>
+            <input id="curveTolMm" type="number" step="0.05" min="0.02" max="2" value="0.15">
+          </div>
+          <div class="field field-full">
+            <label for="unitSelect">Input Unit Override</label>
+            <select id="unitSelect">
+              <option value="auto">Auto-detect ($INSUNITS / SVG mm)</option>
+              <option value="mm">Force Millimeters (mm)</option>
+              <option value="in">Force Inches (1 in = 25.4 mm)</option>
+            </select>
+          </div>
+        </div>
+
+        <h2 class="section-h">2. Laser / Plasma / CNC Quote Estimator</h2>
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="presetSelect">Machine &amp; Material Preset</label>
+            <select id="presetSelect"></select>
+          </div>
+          <div class="field">
+            <label for="cutSpeedMmS">Cut Speed (mm/s)</label>
+            <input id="cutSpeedMmS" type="number" step="1" min="1" max="5000" value="45">
+          </div>
+          <div class="field">
+            <label for="rapidSpeedMmS">Rapid Speed (mm/s)</label>
+            <input id="rapidSpeedMmS" type="number" step="10" min="1" max="10000" value="600">
+          </div>
+          <div class="field">
+            <label for="pierceSec">Pierce Time (s)</label>
+            <input id="pierceSec" type="number" step="0.05" min="0" max="60" value="0.35">
+          </div>
+          <div class="field">
+            <label for="hourlyRateUsd">Shop Rate ($/hr)</label>
+            <input id="hourlyRateUsd" type="number" step="5" min="0" max="5000" value="110">
+          </div>
+          <div class="field">
+            <label for="setupFeeUsd">Setup Fee ($)</label>
+            <input id="setupFeeUsd" type="number" step="1" min="0" max="10000" value="20">
+          </div>
+          <div class="field">
+            <label for="quantityInput">Batch Qty</label>
+            <input id="quantityInput" type="number" step="1" min="1" max="100000" value="1">
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="lower-grid">
+      <section class="panel" aria-label="Before and after geometry comparison">
+        <h2 class="section-h">Before vs. After Cleanup Breakdown</h2>
+        <table class="compare-table">
+          <thead>
+            <tr><th>Metric</th><th>Before</th><th>After</th><th>Impact</th></tr>
+          </thead>
+          <tbody id="compareTableBody"></tbody>
+        </table>
+      </section>
+      <section class="panel" aria-label="Diagnostic defect log">
+        <h2 class="section-h">X-Ray Diagnostic &amp; Repair Log</h2>
+        <ul class="defect-list" id="defectList"></ul>
+      </section>
+    </div>
+
+    <section class="disclaimer-box" aria-label="Engineering safety disclaimer">
+      <strong>Engineering &amp; Shop Safety Notice:</strong> CutGuard DXF runs 100% locally in your browser memory under strict <code>connect-src 'none'</code> CSP — your DXF/SVG files never leave your computer. Always inspect exported R12 DXF/SVG geometry, kerf compensation, lead-ins, and machine bed limits with a dry-run inside LightBurn, SheetCAM, or your CNC/laser controller before firing the beam or spindle.
+    </section>
+
+    <footer class="site-footer">
+      <nav class="footer-links" aria-label="Workflow guides and companion tools">
+        <a href="/dxf-overkill-online/">DXF Overkill Online</a>
+        <a href="/close-open-paths-dxf-laser/">Close Open Paths DXF</a>
+        <a href="/laser-cutting-path-length-calculator/">Laser Path &amp; Quote Calculator</a>
+        <a href="/lightburn-dxf-preflight-cleanup/">LightBurn DXF Preflight</a>
+        <a href="https://plot.deepfundai.com/" rel="noopener">Companion: PlotBed Studio (3D Printer Pen Plotter)</a>
+      </nav>
+      <div>CutGuard DXF v1.0.0 · Free Preview · Support: <a href="mailto:support@deepfundai.com">support@deepfundai.com</a> · Zero Cookies · Zero File Upload</div>
+    </footer>
+  </main>
+
+  <dialog id="pricingDialog" class="pricing-dialog" aria-labelledby="pricingTitle">
+    <div class="modal-head">
+      <h2 id="pricingTitle">CutGuard DXF — Free Preview &amp; Planned License</h2>
+      <button type="button" id="closePricingBtn" class="btn" aria-label="Close pricing dialog">Close</button>
+    </div>
+    <div class="modal-body" id="pricingBody"></div>
+  </dialog>
+
+  <script src="/checkout-config.js"></script>
+  <script type="module" src="/src/app.mjs"></script>
+</body>
+</html>
